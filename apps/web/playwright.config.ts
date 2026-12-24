@@ -78,6 +78,7 @@ export default defineConfig({
     env: {
       ...serverEnvWithEmailDeliveryDisabled(),
       DATABASE_URL: e2eDatabaseUrl,
+      EMAIL_VERIFICATION_REQUIRED: "true",
       SEED_DEFAULT_CATEGORIES: "false",
     },
   },

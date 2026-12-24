@@ -64,12 +64,14 @@ test.describe("recurring transactions", () => {
     await page.goto("/transactions");
     const table = page.getByRole("table", { name: "فهرست تراکنش‌ها" });
     await expect(table.getByText(note)).toHaveCount(3);
-    await expect(table.getByText("تکرارشونده")).toHaveCount(3);
+    await expect(table.getByText("تکرارشونده", { exact: true })).toHaveCount(3);
 
     // Deleting the rule must not delete the transactions it generated.
     await page.goto("/transactions/recurring");
     await page
-      .getByRole("button", { name: "حذف قانون تکرارشونده" })
+      .getByRole("button", {
+        name: new RegExp(`^حذف قانون تکرارشونده .*${note}`),
+      })
       .click();
     await expect(
       page.getByText(
@@ -82,6 +84,7 @@ test.describe("recurring transactions", () => {
     await page.goto("/transactions");
     const history = page.getByRole("table", { name: "فهرست تراکنش‌ها" });
     await expect(history.getByText(note)).toHaveCount(3);
-    await expect(history.getByText("تکرارشونده")).toHaveCount(3);
+    // The badge is cleared with the rule, while the generated rows survive.
+    await expect(history.getByText("تکرارشونده", { exact: true })).toHaveCount(0);
   });
 });
