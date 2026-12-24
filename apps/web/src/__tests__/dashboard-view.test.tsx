@@ -107,14 +107,14 @@ describe("DashboardView — period selector", () => {
     });
 
     expect(within(nav).getByRole("link", { name: "این ماه" }).getAttribute("href")).toBe(
-      "/?period=this-month",
+      "/dashboard?period=this-month",
     );
     expect(
       within(nav).getByRole("link", { name: "ماه گذشته" }).getAttribute("href"),
-    ).toBe("/?period=prev-month");
+    ).toBe("/dashboard?period=prev-month");
     expect(
       within(nav).getByRole("link", { name: "همه زمان‌ها" }).getAttribute("href"),
-    ).toBe("/?period=all-time");
+    ).toBe("/dashboard?period=all-time");
 
     expect(
       within(nav).getByRole("link", { name: "ماه گذشته" }).getAttribute("aria-current"),
@@ -224,8 +224,12 @@ describe("DashboardView — recent transactions", () => {
   it("links each row to the transaction and offers a full-history link", () => {
     renderView();
 
+    const rowLinks = screen.getAllByRole("link", { name: /^ویرایش تراکنش / });
+    expect(
+      new Set(rowLinks.map((link) => link.getAttribute("aria-label"))).size,
+    ).toBe(rowLinks.length);
     const rowLink = screen.getByRole("link", {
-      name: "جزئیات تراکنش بانک ملی",
+      name: "ویرایش تراکنش 1405/07/26 · 5,000,000 تومان · بانک ملی · حقوق",
     });
     expect(rowLink.getAttribute("href")).toBe("/transactions/t1/edit");
 
@@ -259,7 +263,7 @@ describe("DashboardView — recent transactions", () => {
     ).toBeTruthy();
 
     const link = screen.getByRole("link", { name: "نمایش همه تراکنش‌ها" });
-    expect(link.getAttribute("href")).toBe("/?period=all-time");
+    expect(link.getAttribute("href")).toBe("/dashboard?period=all-time");
   });
 });
 

@@ -10,6 +10,8 @@ export interface DeleteTransferButtonProps {
   transferId: string;
   /** Visual density; "sm" fits inside the transfer table rows. */
   size?: "sm" | "md";
+  /** Row-specific context that makes the accessible label unique per row. */
+  label?: string;
 }
 
 /**
@@ -21,12 +23,14 @@ export interface DeleteTransferButtonProps {
 export function DeleteTransferButton({
   transferId,
   size = "sm",
+  label,
 }: DeleteTransferButtonProps) {
   const [state, formAction, isPending] = useActionState(
     deleteTransferAction,
     EMPTY_DELETE_TRANSFER_STATE,
   );
   const [confirming, setConfirming] = useState(false);
+  const ariaSuffix = label ? ` ${label}` : "";
 
   return (
     <div className="flex flex-col items-end gap-2">
@@ -39,7 +43,7 @@ export function DeleteTransferButton({
         <form
           action={formAction}
           className="flex flex-wrap items-center justify-end gap-2"
-          aria-label="تأیید حذف انتقال"
+          aria-label={`تأیید حذف انتقال${ariaSuffix}`}
         >
           <input type="hidden" name="transferId" value={transferId} />
           <span className="text-sm text-muted-foreground">
@@ -69,7 +73,7 @@ export function DeleteTransferButton({
           variant="ghost"
           size={size}
           onClick={() => setConfirming(true)}
-          aria-label="حذف انتقال"
+          aria-label={`حذف انتقال${ariaSuffix}`}
         >
           حذف
         </Button>

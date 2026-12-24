@@ -43,13 +43,12 @@ async function requestJson<T>(
       },
     });
   } catch {
+    clearTimeout(timeout);
     throw new MobileApiError(
       "ارتباط با سرور برقرار نشد. اتصال شبکه را بررسی کنید.",
       0,
       "network",
     );
-  } finally {
-    clearTimeout(timeout);
   }
 
   let body: unknown = null;
@@ -57,6 +56,8 @@ async function requestJson<T>(
     body = await response.json();
   } catch {
     body = null;
+  } finally {
+    clearTimeout(timeout);
   }
 
   if (!response.ok) {

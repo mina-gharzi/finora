@@ -158,8 +158,17 @@ describe("TransactionHistoryView — row actions", () => {
         `/transactions/${id}/edit?returnTo=%2Ftransactions%3Ftype%3Dexpense`,
     });
 
-    const editLinks = screen.getAllByRole("link", { name: "ویرایش تراکنش" });
+    const editLinks = screen.getAllByRole("link", { name: /^ویرایش تراکنش / });
     expect(editLinks).toHaveLength(ITEMS.length);
+    expect(
+      new Set(editLinks.map((link) => link.getAttribute("aria-label"))).size,
+    ).toBe(ITEMS.length);
+    expect(editLinks[0].getAttribute("aria-label")).toBe(
+      "ویرایش تراکنش 1405/07/26 · 5,000,000 تومان · بانک ملی · حقوق",
+    );
+    for (const link of editLinks) {
+      expect(link.getAttribute("aria-label")).not.toMatch(/t\d/);
+    }
     expect(editLinks[0].getAttribute("href")).toBe(
       `/transactions/${ITEMS[0].id}/edit?returnTo=%2Ftransactions%3Ftype%3Dexpense`,
     );
@@ -168,8 +177,18 @@ describe("TransactionHistoryView — row actions", () => {
   it("offers a delete control per row with the row id in a hidden field", () => {
     const { container } = renderView();
 
-    const deleteButtons = screen.getAllByRole("button", { name: "حذف تراکنش" });
+    const deleteButtons = screen.getAllByRole("button", { name: /^حذف تراکنش / });
     expect(deleteButtons).toHaveLength(ITEMS.length);
+    expect(
+      new Set(deleteButtons.map((button) => button.getAttribute("aria-label")))
+        .size,
+    ).toBe(ITEMS.length);
+    expect(deleteButtons[0].getAttribute("aria-label")).toBe(
+      "حذف تراکنش 1405/07/26 · 5,000,000 تومان · بانک ملی · حقوق",
+    );
+    for (const button of deleteButtons) {
+      expect(button.getAttribute("aria-label")).not.toMatch(/t\d/);
+    }
 
     for (const button of deleteButtons) fireEvent.click(button);
 
@@ -184,7 +203,9 @@ describe("TransactionHistoryView — row actions", () => {
       deleteReturnTo: "/transactions?page=2",
     });
 
-    fireEvent.click(screen.getAllByRole("button", { name: "حذف تراکنش" })[0]);
+    fireEvent.click(
+      screen.getAllByRole("button", { name: /^حذف تراکنش / })[0],
+    );
 
     const hiddenReturns = Array.from(
       container.querySelectorAll('input[name="returnTo"]'),

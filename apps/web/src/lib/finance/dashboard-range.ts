@@ -167,5 +167,5 @@ export function dashboardPeriodLabel(period: DashboardPeriod): string {
 
 /** Same-app href that selects `period` on the dashboard. */
 export function buildDashboardHref(period: DashboardPeriod): string {
-  return `/?period=${period}`;
+  return `/dashboard?period=${period}`;
 }

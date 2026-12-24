@@ -362,7 +362,7 @@ export function DashboardView({
                       <Link
                         href={`/transactions/${encodeURIComponent(item.id)}/edit`}
                         className="flex items-center justify-between gap-3 py-3 transition-colors first:pt-0 last:pb-0 hover:opacity-80"
-                        aria-label={`جزئیات تراکنش ${item.accountName}`}
+                        aria-label={`ویرایش تراکنش ${formatJalaliFromIso(item.occurredOn)} · ${formatTomanWithUnit(item.amount)} · ${item.accountName} · ${item.categoryName ?? NO_CATEGORY_LABEL}`}
                       >
                         <div className="flex min-w-0 flex-col gap-0.5">
                           <div className="flex items-center gap-2">

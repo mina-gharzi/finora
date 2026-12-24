@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 export interface ToggleRecurringButtonProps {
   recurringId: string;
   active: boolean;
+  /** Rule-specific context that makes the accessible label unique per row. */
+  label?: string;
 }
 
 /**
@@ -19,7 +21,9 @@ export interface ToggleRecurringButtonProps {
 export function ToggleRecurringButton({
   recurringId,
   active,
+  label,
 }: ToggleRecurringButtonProps) {
+  const ariaSuffix = label ? ` ${label}` : "";
   const [state, formAction, isPending] = useActionState(
     toggleRecurringActiveAction,
     EMPTY_TOGGLE_RECURRING_STATE,
@@ -38,7 +42,7 @@ export function ToggleRecurringButton({
           variant="secondary"
           size="sm"
           loading={isPending}
-          aria-label={active ? "توقف قانون تکرارشونده" : "فعال‌سازی قانون تکرارشونده"}
+          aria-label={`${active ? "توقف" : "فعال‌سازی"} قانون تکرارشونده${ariaSuffix}`}
         >
           {active ? "توقف" : "فعال‌سازی"}
         </Button>

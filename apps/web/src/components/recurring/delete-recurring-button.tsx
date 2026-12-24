@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 
 export interface DeleteRecurringButtonProps {
   recurringId: string;
+  /** Rule-specific context that makes the accessible label unique per row. */
+  label?: string;
 }
 
 /**
@@ -17,12 +19,14 @@ export interface DeleteRecurringButtonProps {
  */
 export function DeleteRecurringButton({
   recurringId,
+  label,
 }: DeleteRecurringButtonProps) {
   const [state, formAction, isPending] = useActionState(
     deleteRecurringAction,
     EMPTY_DELETE_RECURRING_STATE,
   );
   const [confirming, setConfirming] = useState(false);
+  const ariaSuffix = label ? ` ${label}` : "";
 
   return (
     <div className="flex flex-col items-start gap-2">
@@ -33,7 +37,7 @@ export function DeleteRecurringButton({
         <form
           action={formAction}
           className="flex flex-wrap items-center gap-2"
-          aria-label="تأیید حذف قانون تکرارشونده"
+          aria-label={`تأیید حذف قانون تکرارشونده${ariaSuffix}`}
         >
           <input type="hidden" name="id" value={recurringId} />
           <span className="text-sm text-muted-foreground">
@@ -58,7 +62,7 @@ export function DeleteRecurringButton({
           variant="ghost"
           size="sm"
           onClick={() => setConfirming(true)}
-          aria-label="حذف قانون تکرارشونده"
+          aria-label={`حذف قانون تکرارشونده${ariaSuffix}`}
         >
           حذف
         </Button>

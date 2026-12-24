@@ -115,8 +115,8 @@ describe("period helpers", () => {
   });
 
   it("builds a same-app dashboard href per period", () => {
-    expect(buildDashboardHref("this-month")).toBe("/?period=this-month");
-    expect(buildDashboardHref("prev-month")).toBe("/?period=prev-month");
-    expect(buildDashboardHref("all-time")).toBe("/?period=all-time");
+    expect(buildDashboardHref("this-month")).toBe("/dashboard?period=this-month");
+    expect(buildDashboardHref("prev-month")).toBe("/dashboard?period=prev-month");
+    expect(buildDashboardHref("all-time")).toBe("/dashboard?period=all-time");
   });
 });

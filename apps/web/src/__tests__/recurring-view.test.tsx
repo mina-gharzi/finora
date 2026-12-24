@@ -116,7 +116,9 @@ describe("RecurringView", () => {
     expect(screen.getByText("بدون دسته‌بندی")).toBeTruthy();
     expect(screen.queryByText("بدون پایان")).toBeNull();
     expect(
-      screen.getByRole("button", { name: "فعال‌سازی قانون تکرارشونده" }),
+      screen.getByRole("button", {
+        name: "فعال‌سازی قانون تکرارشونده هر هفته، شنبه · 150,000 تومان · بانک ملی · اجاره ماهانه",
+      }),
     ).toBeTruthy();
   });
 });

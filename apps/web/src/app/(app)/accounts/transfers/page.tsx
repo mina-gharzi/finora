@@ -3,19 +3,32 @@ import type { Metadata } from "next";
 import { TransfersView } from "@/components/transfers/transfers-view";
 import { Spinner } from "@/components/ui/spinner";
 import { requireUserId } from "@/lib/dal";
-import { listTransfers } from "@/lib/finance/transfers";
+import { listTransferPage } from "@/lib/finance/transfers";
+import { buildTransfersHref, parseTransfersPage } from "@/lib/finance/transfers-query";
 
 export const metadata: Metadata = {
   title: "انتقال بین حساب‌ها",
 };
 
-const TRANSFERS_PAGE_LIMIT = 50;
+type SearchParams = Promise<{ page?: string | string[] }>;
 
-async function AuthenticatedTransfers() {
+async function AuthenticatedTransfers({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   const userId = await requireUserId();
-  const transfers = await listTransfers(userId, TRANSFERS_PAGE_LIMIT);
+  const page = parseTransfersPage((await searchParams).page);
+  const result = await listTransferPage(userId, page);
 
-  return <TransfersView transfers={transfers} />;
+  return (
+    <TransfersView
+      transfers={result.items}
+      page={page}
+      prevHref={page > 1 ? buildTransfersHref(page - 1) : null}
+      nextHref={result.hasMore ? buildTransfersHref(page + 1) : null}
+    />
+  );
 }
 
 function TransfersFallback() {
@@ -26,10 +39,14 @@ function TransfersFallback() {
   );
 }
 
-export default function TransfersPage() {
+export default function TransfersPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   return (
     <Suspense fallback={<TransfersFallback />}>
-      <AuthenticatedTransfers />
+      <AuthenticatedTransfers searchParams={searchParams} />
     </Suspense>
   );
 }

@@ -26,7 +26,6 @@ export function MobileNav({ open, activePath, onNavigate }: MobileNavProps) {
       id="mobile-nav"
       aria-label="ناوبری موبایل"
       hidden={!open}
-      onClick={onNavigate}
       className="border-b border-border bg-surface px-3 py-4 lg:hidden"
     >
       <ul className="flex flex-col gap-4">
@@ -44,6 +43,7 @@ export function MobileNav({ open, activePath, onNavigate }: MobileNavProps) {
                   href={item.href}
                   disabled={item.disabled}
                   active={isNavEntryActive(item, activePath)}
+                  onClick={onNavigate}
                   badge={
                     item.disabled ? (
                       <Badge variant="neutral">{COMING_SOON_LABEL}</Badge>

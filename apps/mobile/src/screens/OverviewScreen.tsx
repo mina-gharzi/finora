@@ -43,6 +43,7 @@ export function OverviewScreen() {
   const [overview, setOverview] = useState<Overview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -57,6 +58,7 @@ export function OverviewScreen() {
       .catch((caught: unknown) => {
         if (!active) return;
         if (caught instanceof MobileApiError && caught.status === 401) {
+          setSessionExpired(true);
           void signOutUnauthorized();
           return;
         }
@@ -86,6 +88,7 @@ export function OverviewScreen() {
   function retry() {
     setLoading(true);
     setError(null);
+    setSessionExpired(false);
     setOverview(null);
     setReloadKey((value) => value + 1);
   }
@@ -160,7 +163,7 @@ export function OverviewScreen() {
         </View>
       )}
 
-      {!loading && error && (
+      {!loading && (error || sessionExpired) && (
         <View
           style={[
             styles.stateCard,
@@ -171,21 +174,25 @@ export function OverviewScreen() {
           ]}
         >
           <AppText style={[styles.stateText, { color: colors.danger }]}>
-            {error}
+            {sessionExpired
+              ? "نشست شما منقضی شده است. لطفاً دوباره وارد شوید."
+              : error}
           </AppText>
-          <Pressable
-            accessibilityRole="button"
-            onPress={retry}
-            style={[styles.retry, { borderColor: colors.danger }]}
-          >
-            <AppText weight="bold" style={{ color: colors.danger }}>
-              تلاش دوباره
-            </AppText>
-          </Pressable>
+          {!sessionExpired && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={retry}
+              style={[styles.retry, { borderColor: colors.danger }]}
+            >
+              <AppText weight="bold" style={{ color: colors.danger }}>
+                تلاش دوباره
+              </AppText>
+            </Pressable>
+          )}
         </View>
       )}
 
-      {!loading && !error && overview && (
+      {!loading && !error && !sessionExpired && overview && (
         <>
           <SummaryCard summary={overview.summary} />
           {overview.hasAccounts ? (

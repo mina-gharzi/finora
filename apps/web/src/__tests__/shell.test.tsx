@@ -136,6 +136,25 @@ describe("AppShell", () => {
     expect(screen.getByRole("button", { name: "باز کردن منو" })).toBeTruthy();
   });
 
+  it("closes the mobile navigation only when a link is activated", () => {
+    render(<AppShell>content</AppShell>);
+
+    fireEvent.click(screen.getByRole("button", { name: "باز کردن منو" }));
+    const panel = document.getElementById("mobile-nav");
+    expect(panel?.hasAttribute("hidden")).toBe(false);
+
+    fireEvent.click(panel!);
+    expect(panel?.hasAttribute("hidden")).toBe(false);
+
+    const link = screen
+      .getAllByRole("link", { name: "داشبورد" })
+      .find((candidate) => panel?.contains(candidate));
+    expect(link).toBeTruthy();
+    link!.addEventListener("click", (event) => event.preventDefault());
+    fireEvent.click(link!);
+    expect(panel?.hasAttribute("hidden")).toBe(true);
+  });
+
   it("keeps the desktop sidebar hidden from mobile navigation", () => {
     render(<AppShell>content</AppShell>);
 

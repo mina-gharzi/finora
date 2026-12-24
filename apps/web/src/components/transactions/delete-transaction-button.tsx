@@ -12,6 +12,8 @@ export interface DeleteTransactionButtonProps {
   returnTo: string;
   /** Visual density; "sm" fits inside the history table rows. */
   size?: "sm" | "md";
+  /** Row-specific context that makes the accessible label unique per row. */
+  label?: string;
 }
 
 /**
@@ -25,12 +27,14 @@ export function DeleteTransactionButton({
   transactionId,
   returnTo,
   size = "sm",
+  label,
 }: DeleteTransactionButtonProps) {
   const [state, formAction, isPending] = useActionState(
     deleteTransactionAction,
     EMPTY_DELETE_TRANSACTION_STATE,
   );
   const [confirming, setConfirming] = useState(false);
+  const ariaSuffix = label ? ` ${label}` : "";
 
   return (
     <div className="flex flex-col items-end gap-2">
@@ -43,7 +47,7 @@ export function DeleteTransactionButton({
         <form
           action={formAction}
           className="flex flex-wrap items-center justify-end gap-2"
-          aria-label="تأیید حذف تراکنش"
+          aria-label={`تأیید حذف تراکنش${ariaSuffix}`}
         >
           <input type="hidden" name="transactionId" value={transactionId} />
           <input type="hidden" name="returnTo" value={returnTo} />
@@ -74,7 +78,7 @@ export function DeleteTransactionButton({
           variant="ghost"
           size={size}
           onClick={() => setConfirming(true)}
-          aria-label="حذف تراکنش"
+          aria-label={`حذف تراکنش${ariaSuffix}`}
         >
           حذف
         </Button>

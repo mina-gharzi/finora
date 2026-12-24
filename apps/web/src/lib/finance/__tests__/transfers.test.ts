@@ -31,8 +31,10 @@ vi.mock("@/db", async () => {
 import {
   createTransfer,
   deleteTransfer,
+  listTransferPage,
   listTransfers,
 } from "@/lib/finance/transfers";
+import { TRANSFERS_PAGE_SIZE } from "@/lib/finance/transfers-query";
 
 const OWNER = "11111111-1111-4111-8111-111111111111";
 const OTHER = "22222222-2222-4222-8222-222222222222";
@@ -195,6 +197,49 @@ describe("transfer reads and deletes are owner-scoped", () => {
 
     await expect(listTransfers(OWNER, 10)).resolves.toEqual(rows);
     expect(h.state.limitArgs).toContain(10);
+  });
+
+  it("reads one extra row to detect further pages and applies page offset", async () => {
+    const rows = Array.from({ length: TRANSFERS_PAGE_SIZE + 1 }, (_, index) => ({
+      id: `tr-${index}`,
+      fromAccountId: FROM_ID,
+      fromAccountName: "نقدی",
+      toAccountId: TO_ID,
+      toAccountName: "بانک",
+      amount: 50000,
+      occurredOn: "2026-10-16",
+      note: "",
+    }));
+    h.state.selectQueue = [rows];
+
+    const result = await listTransferPage(OWNER, 2);
+
+    expect(result.hasMore).toBe(true);
+    expect(result.items).toHaveLength(TRANSFERS_PAGE_SIZE);
+    expect(h.state.limitArgs).toContain(TRANSFERS_PAGE_SIZE + 1);
+    expect(h.state.offsetArgs).toContain(TRANSFERS_PAGE_SIZE);
+  });
+
+  it("reports no further page when the final page is shorter", async () => {
+    const rows = [
+      {
+        id: "tr-last",
+        fromAccountId: FROM_ID,
+        fromAccountName: "نقدی",
+        toAccountId: TO_ID,
+        toAccountName: "بانک",
+        amount: 50000,
+        occurredOn: "2026-10-16",
+        note: "",
+      },
+    ];
+    h.state.selectQueue = [rows];
+
+    const result = await listTransferPage(OWNER, 1);
+
+    expect(result.hasMore).toBe(false);
+    expect(result.items).toEqual(rows);
+    expect(h.state.offsetArgs).toContain(0);
   });
 
   it("deletes the owner's transfer with an owner-scoped statement", async () => {

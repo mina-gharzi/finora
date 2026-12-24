@@ -137,8 +137,12 @@ export function RecurringView({ rules }: RecurringViewProps) {
                     <ToggleRecurringButton
                       recurringId={rule.id}
                       active={rule.active}
+                      label={`${describeRecurrence(rule)} · ${formatTomanWithUnit(rule.amount)} · ${rule.accountName}${rule.note ? ` · ${rule.note}` : ""}`}
                     />
-                    <DeleteRecurringButton recurringId={rule.id} />
+                    <DeleteRecurringButton
+                      recurringId={rule.id}
+                      label={`${describeRecurrence(rule)} · ${formatTomanWithUnit(rule.amount)} · ${rule.accountName}${rule.note ? ` · ${rule.note}` : ""}`}
+                    />
                   </div>
                 </CardContent>
               </Card>

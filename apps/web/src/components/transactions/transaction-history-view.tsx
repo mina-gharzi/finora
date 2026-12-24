@@ -321,13 +321,14 @@ export function TransactionHistoryView({
                         <Link
                           href={editHrefFor(item.id)}
                           className={ACTION_LINK}
-                          aria-label="ویرایش تراکنش"
+                          aria-label={`ویرایش تراکنش ${formatJalaliFromIso(item.occurredOn)} · ${formatTomanWithUnit(item.amount)} · ${item.accountName} · ${item.categoryName ?? NO_CATEGORY_LABEL}`}
                         >
                           ویرایش
                         </Link>
                         <DeleteTransactionButton
                           transactionId={item.id}
                           returnTo={deleteReturnTo}
+                          label={`${formatJalaliFromIso(item.occurredOn)} · ${formatTomanWithUnit(item.amount)} · ${item.accountName} · ${item.categoryName ?? NO_CATEGORY_LABEL}`}
                         />
                       </div>
                     </td>

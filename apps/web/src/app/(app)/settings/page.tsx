@@ -11,13 +11,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
-import { getCurrentUser } from "@/lib/dal";
+import { getCurrentUser, requireUserId } from "@/lib/dal";
 
 export const metadata: Metadata = {
   title: "تنظیمات",
 };
 
 async function AuthenticatedSettings() {
+  await requireUserId();
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");

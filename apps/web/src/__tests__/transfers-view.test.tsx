@@ -94,7 +94,31 @@ describe("TransfersView", () => {
       screen.getByText("کیف پول نقدی ← بانک ملی"),
     ).toBeTruthy();
     expect(screen.getByText("50,000 تومان")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "حذف انتقال" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", {
+        name: "حذف انتقال 1405/07/26 · 50,000 تومان · کیف پول نقدی ← بانک ملی",
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "بعدی" })).toBeNull();
+  });
+
+  it("renders previous and next page links when transfers are paginated", () => {
+    render(
+      <TransfersView
+        transfers={[TRANSFER]}
+        page={2}
+        prevHref="/accounts/transfers"
+        nextHref="/accounts/transfers?page=3"
+      />,
+    );
+
+    expect(screen.getByText("صفحه 2")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "قبلی" }).getAttribute("href")).toBe(
+      "/accounts/transfers",
+    );
+    expect(screen.getByRole("link", { name: "بعدی" }).getAttribute("href")).toBe(
+      "/accounts/transfers?page=3",
+    );
   });
 });
 

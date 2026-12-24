@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatTomanWithUnit } from "@finora/shared";
 import { WalletIcon } from "@/components/icons";
-import { Card } from "@/components/ui/card";
+import { Card, CardFooter } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { TransferListItem } from "@/lib/finance/transfers";
 import { formatJalaliFromIso } from "@/lib/format";
@@ -13,15 +13,26 @@ const HEADER_LINK =
 const NEW_LINK =
   "inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover";
 
+const PAGINATION_LINK =
+  "inline-flex h-9 items-center justify-center rounded-md border border-border bg-surface px-3 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted";
+
 export interface TransfersViewProps {
   transfers: TransferListItem[];
+  page?: number;
+  prevHref?: string | null;
+  nextHref?: string | null;
 }
 
 /**
  * Presentational transfer list. It holds no session or data-fetching concerns so
  * it can be unit tested in isolation and streamed inside the protected page.
  */
-export function TransfersView({ transfers }: TransfersViewProps) {
+export function TransfersView({
+  transfers,
+  page = 1,
+  prevHref = null,
+  nextHref = null,
+}: TransfersViewProps) {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -96,13 +107,35 @@ export function TransfersView({ transfers }: TransfersViewProps) {
                       {transfer.note || "—"}
                     </td>
                     <td className="px-5 py-3">
-                      <DeleteTransferButton transferId={transfer.id} />
+                      <DeleteTransferButton
+                        transferId={transfer.id}
+                        label={`${formatJalaliFromIso(transfer.occurredOn)} · ${formatTomanWithUnit(transfer.amount)} · ${transfer.fromAccountName} ← ${transfer.toAccountName}${transfer.note ? ` · ${transfer.note}` : ""}`}
+                      />
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          {(prevHref || nextHref) && (
+            <CardFooter className="justify-between">
+              <span className="text-xs text-muted-foreground">
+                صفحه {page}
+              </span>
+              <div className="flex items-center gap-2">
+                {prevHref && (
+                  <Link href={prevHref} rel="prev" className={PAGINATION_LINK}>
+                    قبلی
+                  </Link>
+                )}
+                {nextHref && (
+                  <Link href={nextHref} rel="next" className={PAGINATION_LINK}>
+                    بعدی
+                  </Link>
+                )}
+              </div>
+            </CardFooter>
+          )}
         </Card>
       )}
     </div>

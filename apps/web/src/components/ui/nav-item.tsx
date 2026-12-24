@@ -13,6 +13,8 @@ export interface NavItemProps {
   disabled?: boolean;
   /** Optional trailing content such as a "coming soon" badge. */
   badge?: ReactNode;
+  /** Click handler, e.g. to close a mobile navigation panel on link activation. */
+  onClick?: () => void;
 }
 
 export function NavItem({
@@ -22,6 +24,7 @@ export function NavItem({
   active = false,
   disabled = false,
   badge,
+  onClick,
 }: NavItemProps) {
   const isPlaceholder = disabled || !href;
 
@@ -57,6 +60,7 @@ export function NavItem({
     <li>
       <Link
         href={href}
+        onClick={onClick}
         aria-current={active ? "page" : undefined}
         className={cn(
           base,

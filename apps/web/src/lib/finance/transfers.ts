@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { accounts, transfers, type TransferRow } from "@/db/schema";
 import { toFieldErrors } from "../validation";
 import { findAccountForUser } from "./accounts";
+import { TRANSFERS_PAGE_SIZE } from "./transfers-query";
 import { transactionIdSchema, transferInputSchema } from "./validation";
 
 /**
@@ -94,19 +95,12 @@ export interface TransferListItem {
   note: string;
 }
 
-/**
- * The owner's transfers, newest first, joined to both account names. The owner
- * predicate is always applied, so no foreign row can ever be observed. `limit`
- * is optional; without it every transfer is returned.
- */
-export async function listTransfers(
-  userId: string,
-  limit?: number,
-): Promise<TransferListItem[]> {
+/** Owner-scoped base query joining both account names, newest first. */
+function transfersQuery(userId: string) {
   const fromAccounts = alias(accounts, "from_account");
   const toAccounts = alias(accounts, "to_account");
 
-  const query = getDb()
+  return getDb()
     .select({
       id: transfers.id,
       fromAccountId: transfers.fromAccountId,
@@ -122,11 +116,46 @@ export async function listTransfers(
     .innerJoin(toAccounts, eq(transfers.toAccountId, toAccounts.id))
     .where(eq(transfers.userId, userId))
     .orderBy(desc(transfers.occurredOn), desc(transfers.createdAt));
+}
 
+/**
+ * The owner's transfers, newest first, joined to both account names. The owner
+ * predicate is always applied, so no foreign row can ever be observed. `limit`
+ * is optional; without it every transfer is returned.
+ */
+export async function listTransfers(
+  userId: string,
+  limit?: number,
+): Promise<TransferListItem[]> {
+  const query = transfersQuery(userId);
   if (limit !== undefined) {
     return query.limit(limit);
   }
   return query;
+}
+
+export interface TransferPage {
+  items: TransferListItem[];
+  hasMore: boolean;
+}
+
+/**
+ * One page of the owner's transfers. Reads one row beyond `TRANSFERS_PAGE_SIZE`
+ * to report `hasMore` without a separate count query.
+ */
+export async function listTransferPage(
+  userId: string,
+  page: number,
+): Promise<TransferPage> {
+  const rows = await transfersQuery(userId)
+    .limit(TRANSFERS_PAGE_SIZE + 1)
+    .offset((page - 1) * TRANSFERS_PAGE_SIZE);
+
+  const hasMore = rows.length > TRANSFERS_PAGE_SIZE;
+  return {
+    items: hasMore ? rows.slice(0, TRANSFERS_PAGE_SIZE) : rows,
+    hasMore,
+  };
 }
 
 /**
