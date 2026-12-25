@@ -2,7 +2,7 @@
 
 > Rule: features return "not enough data" instead of guessing when inputs are insufficient.
 
-- [ ] **T1 — FastAPI skeleton, tooling, CI job**
+- [x] **T1 — FastAPI skeleton, tooling, CI job**
   - Done when: `services/analytics` runs locally, exposes `/health`, and CI runs ruff/mypy/pytest.
 - [ ] **T2 — Service-to-service auth (short-lived JWT)**
   - Done when: analytics rejects requests without a valid short-lived JWT signed/verified by a shared secret.

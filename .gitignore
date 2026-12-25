@@ -42,3 +42,12 @@ apps/web/.git-nested-backup/
 
 .vercel
 .env*
+
+# Python (services/analytics)
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
