@@ -4,7 +4,7 @@
 
 - [x] **T1 — FastAPI skeleton, tooling, CI job**
   - Done when: `services/analytics` runs locally, exposes `/health`, and CI runs ruff/mypy/pytest.
-- [ ] **T2 — Service-to-service auth (short-lived JWT)**
+- [x] **T2 — Service-to-service auth (short-lived JWT)**
   - Done when: analytics rejects requests without a valid short-lived JWT signed/verified by a shared secret.
 - [ ] **T3 — Server-only Next.js client with timeout and fallback**
   - Done when: Next.js calls analytics server-side with timeout; on failure/timeout, existing features still work.
