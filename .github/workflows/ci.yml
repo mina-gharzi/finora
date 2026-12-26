@@ -117,6 +117,8 @@ jobs:
         run: pnpm --filter @finora/web db:migrate
 
       - name: Database tests (E2E_DATABASE_URL)
+        env:
+          E2E_DATABASE_URL: postgres://finora:finora@127.0.0.1:5432/finora
         run: pnpm test:db
 
       - name: Install the Playwright browser
@@ -170,4 +172,3 @@ jobs:
 
       - name: Pytest
         run: pytest
-
