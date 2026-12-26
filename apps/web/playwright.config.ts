@@ -60,7 +60,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm start",
+    command: "node node_modules/next/dist/bin/next start",
+    gracefulShutdown: { signal: "SIGTERM", timeout: 5000 },
     url: "http://127.0.0.1:3000",
     // The suite can only rely on the protective `env` below when Playwright
     // SPAWNS the server itself. If a server is already listening on port 3000
