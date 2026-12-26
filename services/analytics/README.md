@@ -85,3 +85,18 @@ No tokens, secrets, authorization headers or request bodies are ever logged.
 `BodySizeLimitMiddleware` rejects bodies larger than 1 MiB with `413`
 (`{"detail": "Payload too large"}`), including chunked requests without a
 `Content-Length` header.
+
+## Insights endpoint contract
+
+`POST /insights` accepts authenticated, user-scoped period aggregates.
+For each period:
+
+- `expense_count` = number of expense transactions in that period.
+- `expenses` = complete per-category totals for those same transactions
+  (uncategorized transactions use a fixed `category_id`).
+- Every expense `amount` must be > 0.
+- `len(expenses) <= expense_count`.
+- `expenses` is empty exactly when `expense_count == 0`.
+
+Requests that violate the contract are rejected with `422`. The service has no
+DB access and returns explainable insights or `insufficient_data`.

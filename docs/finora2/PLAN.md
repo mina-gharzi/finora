@@ -8,7 +8,7 @@
   - Done when: analytics rejects requests without a valid short-lived JWT signed/verified by a shared secret.
 - [x] **T3 â€” Server-only Next.js client with timeout and fallback**
   - Done when: Next.js calls analytics server-side with timeout; on failure/timeout, existing features still work.
-- [ ] **T4 â€” Smart financial insights**
+- [x] **T4 — Smart financial insights**
   - Done when: insights endpoint returns explainable insights from user-scoped data or "not enough data".
 - [ ] **T5 â€” Financial health score (explainable)**
   - Done when: score response includes component breakdown and explanation; not an opaque single number.
