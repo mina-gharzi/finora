@@ -15,8 +15,14 @@ def test_docs_disabled_in_production(monkeypatch: MonkeyPatch) -> None:
     monkeypatch.setenv("APP_ENV", "production")
     client = TestClient(create_app())
 
-    assert client.get("/docs").status_code == 404
-    assert client.get("/openapi.json").status_code == 404
+    docs = client.get("/docs")
+    openapi = client.get("/openapi.json")
+
+    # Default-deny: docs/openapi are not public in production.
+    assert docs.status_code == 401
+    assert docs.json() == {"detail": "Unauthorized"}
+    assert openapi.status_code == 401
+    assert openapi.json() == {"detail": "Unauthorized"}
 
 
 def test_docs_enabled_by_default(monkeypatch: MonkeyPatch) -> None:

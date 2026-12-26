@@ -42,6 +42,7 @@ apps/web/.git-nested-backup/
 
 .vercel
 .env*
+!.env.example
 
 # Python (services/analytics)
 .venv/
