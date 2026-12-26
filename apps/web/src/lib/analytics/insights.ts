@@ -45,7 +45,7 @@ const insightSchema = z.object({
   percent: z.number().int().nullable(),
 });
 
-const insightsResponseSchema = z.discriminatedUnion("status", [
+export const insightsResponseSchema = z.discriminatedUnion("status", [
   z.object({
     status: z.literal("ok"),
     insights: z.array(insightSchema),
