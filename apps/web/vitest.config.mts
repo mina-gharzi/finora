@@ -19,8 +19,7 @@ export default defineConfig({
     // read a media query renderable under test (see the file for details).
     setupFiles: ["./src/test/jsdom-setup.ts"],
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
-    // Real-database tests run separately with `pnpm test:db` against
-    // E2E_DATABASE_URL (see vitest.db.config.mts).
-    exclude: [...configDefaults.exclude, "**/*.db.test.ts"],
+    // Real-database and real-service integration tests run separately.
+    exclude: [...configDefaults.exclude, "**/*.db.test.ts", "**/*.integration.test.ts"],
   },
 });
