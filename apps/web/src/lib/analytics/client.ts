@@ -18,6 +18,7 @@ export type AnalyticsUnavailableReason =
   | "timeout"
   | "unauthorized"
   | "bad_response"
+  | "payload_limit"
   | "error";
 
 export type AnalyticsResult<T> =
@@ -134,9 +135,15 @@ function buildAnalyticsUrl(baseUrl: string, path: string): string | null {
   return url.toString();
 }
 
-export async function analyticsRequest<T>(
+type AnalyticsRequestInit = {
+  method: "GET" | "POST";
+  body?: unknown;
+};
+
+async function requestAnalytics<T>(
   path: string,
   schema: z.ZodType<T>,
+  init: AnalyticsRequestInit,
 ): Promise<AnalyticsResult<T>> {
   const normalizedPath = normalizePath(path);
   if (!normalizedPath) {
@@ -175,12 +182,19 @@ export async function analyticsRequest<T>(
 
   let response: Response;
   try {
+    const headers: Record<string, string> = {
+      accept: "application/json",
+      authorization: `Bearer ${token}`,
+    };
+    let requestBody: string | undefined;
+    if (init.body !== undefined) {
+      headers["content-type"] = "application/json";
+      requestBody = JSON.stringify(init.body);
+    }
     response = await fetch(requestUrl, {
-      method: "GET",
-      headers: {
-        accept: "application/json",
-        authorization: `Bearer ${token}`,
-      },
+      method: init.method,
+      headers,
+      body: requestBody,
       cache: "no-store",
       redirect: "manual",
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -249,4 +263,19 @@ export async function analyticsRequest<T>(
     status: response.status,
   });
   return { ok: true, data: parsed.data };
+}
+
+export async function analyticsRequest<T>(
+  path: string,
+  schema: z.ZodType<T>,
+): Promise<AnalyticsResult<T>> {
+  return requestAnalytics(path, schema, { method: "GET" });
+}
+
+export async function analyticsPost<T>(
+  path: string,
+  body: unknown,
+  schema: z.ZodType<T>,
+): Promise<AnalyticsResult<T>> {
+  return requestAnalytics(path, schema, { method: "POST", body });
 }

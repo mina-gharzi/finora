@@ -116,6 +116,9 @@ jobs:
       - name: Apply database migrations
         run: pnpm --filter @finora/web db:migrate
 
+      - name: Database tests (E2E_DATABASE_URL)
+        run: pnpm test:db
+
       - name: Install the Playwright browser
         run: pnpm --filter @finora/web exec playwright install --with-deps chromium
 

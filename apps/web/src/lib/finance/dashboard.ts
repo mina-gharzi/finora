@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, gte, lte, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lte, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/db";
 import { accounts, categories, transactions, transfers } from "@/db/schema";
 import { toTomanFromAggregate } from "./money";
@@ -43,6 +43,18 @@ export interface CategoryExpenseSlice {
   categoryId: string | null;
   categoryName: string | null;
   amount: number;
+}
+
+export interface InsightsPeriodExpense {
+  /** Null is the "no category" bucket. */
+  categoryId: string | null;
+  amount: number;
+}
+
+export interface InsightsPeriodData {
+  income: number;
+  expenseCount: number;
+  expenses: InsightsPeriodExpense[];
 }
 
 export interface AccountBalance {
@@ -143,6 +155,48 @@ export async function getCategoryExpenseBreakdown(
     categoryName: row.categoryName,
     amount: toTomanFromAggregate(row.amount),
   }));
+}
+
+/**
+ * All insight period inputs from one owner-scoped aggregate query: income plus
+ * per-category expense totals and row counts, grouped by `(type, category_id)`.
+ * Income and expenses come from the same rows/filters as `getPeriodTotals`, so
+ * a concurrent write cannot split income from expense totals. Transfers live
+ * in a separate table and are never included.
+ */
+export async function getInsightsPeriodData(
+  userId: string,
+  range: DashboardRangeBounds,
+): Promise<InsightsPeriodData> {
+  const rows = await getDb()
+    .select({
+      type: transactions.type,
+      categoryId: transactions.categoryId,
+      amount: sql<string | null>`coalesce(sum(${transactions.amount}), 0)`,
+      count: sql<string | null>`count(*)`,
+    })
+    .from(transactions)
+    .where(and(inArray(transactions.type, ["income", "expense"]), ...rangeConditions(userId, range)))
+    .groupBy(transactions.type, transactions.categoryId);
+
+  let income = 0;
+  let expenseCount = 0;
+  const expenses: InsightsPeriodExpense[] = [];
+
+  for (const row of rows) {
+    const amount = toTomanFromAggregate(row.amount);
+    if (row.type === "income") {
+      income += amount;
+      continue;
+    }
+    const count = toTomanFromAggregate(row.count);
+    expenseCount += count;
+    if (amount > 0) {
+      expenses.push({ categoryId: row.categoryId, amount });
+    }
+  }
+
+  return { income, expenseCount, expenses };
 }
 
 /**
